@@ -1,0 +1,47 @@
+pipeline {
+    agent any
+
+    environment {
+        YESAPI_APP_KEY = credentials('yesapi-app-key')   // Jenkins 凭据管理
+        YESAPI_APP_SECRET = credentials('yesapi-app-secret')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/your-repo/yesapi-pytest-demo.git'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'pip install -r requirements.txt'
+            }
+        }
+
+        stage('Run Tests with Pytest + Allure') {
+            steps {
+                sh 'pytest --alluredir=allure-results'
+            }
+        }
+
+        stage('Generate Allure Report') {
+            steps {
+                allure([
+                    includeProperties: false,
+                    jdk: '',
+                    results: [[path: 'allure-results']]
+                ])
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '✅ 测试和报告生成成功！'
+        }
+        failure {
+            echo '❌ 测试失败，请检查 Allure 报告。'
+        }
+    }
+}
