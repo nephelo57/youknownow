@@ -12,7 +12,8 @@ def test_register_user():
         "s": "App.User.RegisterExt",
         # 默认写死 APP_KEY，Jenkins 上会用环境变量覆盖
         "app_key": os.getenv("YESAPI_APP_KEY", "E8E08E2F7D9979D460EEC73BD4532EEC"),
-        "sign": os.getenv("YESAPI_APP_SECRET", "dummy_secret"),
+        # 这里不再用环境变量，直接写一个固定值
+        "sign": "dummy_secret",
         "username": "test_user",
         "password": "123456",
         "extra_data": json.dumps({"email": "test@example.com"})
